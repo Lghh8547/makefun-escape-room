@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>午夜檔案室 — Midnight Archive</title>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="room">
+    <div class="wall"></div>
+    <div class="floor"></div>
+    <div id="lampGlow"></div>
+
+    <button id="clock" class="hotspot" aria-label="牆上的鐘">
+      <span class="clock-face">
+        <span class="hand hour"></span><span class="hand minute"></span><span class="pin"></span>
+        <span class="tick t12">12</span><span class="tick t3">3</span><span class="tick t6">6</span><span class="tick t9">9</span>
+      </span>
+      <span class="caption">牆上的鐘</span>
+    </button>
+
+    <button id="plaque" class="hotspot" aria-label="牆上的銅牌">
+      <span class="plaque-plate">檔案室<br>始於 1962</span>
+      <span class="caption">銅牌</span>
+    </button>
+
+    <button id="shelf" class="hotspot" aria-label="書架">
+      <span class="shelf-row"><i class="book b1"></i><i class="book b2"></i><i class="book b3"></i><i class="book b4"></i><i class="book b5"></i><i class="book b6"></i></span>
+      <span class="shelf-row"><i class="book b7"></i><i class="book b3"></i><i class="book b1"></i><i class="book b8"></i><i class="book b5"></i><i class="book b2"></i></span>
+      <span class="shelf-row"><i class="book b4"></i><i class="book b6"></i><i class="book b8"></i><i class="book b7"></i><i class="book b1"></i></span>
+      <span class="caption">書架</span>
+    </button>
+
+    <button id="safe" class="hotspot" aria-label="牆上的保險箱">
+      <span class="safe-body"><span class="safe-dial"></span><span class="safe-handle"></span></span>
+      <span class="caption">保險箱</span>
+    </button>
+
+    <button id="door" class="hotspot" aria-label="出口的門">
+      <span class="door-panel"><span class="keyhole"></span><span class="door-handle"></span><span class="door-sign">出口</span></span>
+      <span class="caption">出口</span>
+    </button>
+
+    <div id="desk">
+      <div id="lamp"><span class="lamp-shade"></span><span class="lamp-stem"></span></div>
+      <button id="drawer" class="hotspot" aria-label="書桌抽屜">
+        <span class="drawer-front"><span class="drawer-knob"></span><span class="drawer-dial">密碼鎖</span></span>
+        <span class="caption">書桌抽屜</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="topbar">
+    <span id="gameTitle">午夜檔案室</span>
+    <button id="hintBtn" disabled>提示（稍等）</button>
+    <button id="muteBtn" aria-label="靜音">♪</button>
+  </div>
+
+  <div id="inventory"><span class="inv-label">隨身物品</span><span id="invItems"></span><span id="invHint">點擊物品可以查看</span></div>
+
+  <div id="dialOverlay" class="overlay" hidden>
+    <div class="panel">
+      <h2>抽屜密碼鎖</h2>
+      <p class="panel-note">三位數字。轉盤旁刻著：「時間會告訴你。」</p>
+      <div class="dial-row">
+        <div class="dial"><button class="dial-up" data-digit="0">▲</button><span class="dial-value" id="dial0">0</span><button class="dial-down" data-digit="0">▼</button></div>
+        <div class="dial"><button class="dial-up" data-digit="1">▲</button><span class="dial-value" id="dial1">0</span><button class="dial-down" data-digit="1">▼</button></div>
+        <div class="dial"><button class="dial-up" data-digit="2">▲</button><span class="dial-value" id="dial2">0</span><button class="dial-down" data-digit="2">▼</button></div>
+      </div>
+      <p class="panel-error" id="dialError"></p>
+      <div class="panel-actions"><button id="dialTry">試試看</button><button id="dialClose">關上</button></div>
+    </div>
+  </div>
+
+  <div id="keypadOverlay" class="overlay" hidden>
+    <div class="panel">
+      <h2>保險箱密碼盤</h2>
+      <p class="panel-note">四位數字。</p>
+      <div id="keypadDisplay">_ _ _ _</div>
+      <div class="keypad-grid">
+        <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+        <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+        <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+        <button id="keyClear">清除</button><button data-key="0">0</button><button id="keyEnter">確認</button>
+      </div>
+      <p class="panel-error" id="keyError"></p>
+      <div class="panel-actions"><button id="keyClose">關上</button></div>
+    </div>
+  </div>
+
+  <div id="noteOverlay" class="overlay" hidden>
+    <div class="panel paper">
+      <h2>撕下的紙條</h2>
+      <p class="paper-text">「……保險箱密碼，前兩位是 <b>42</b>，後兩位……<br>……問問牆上的牌子，它記得這間房子的年紀。」</p>
+      <div class="panel-actions"><button id="noteTake">收進物品欄</button><button id="noteClose">放回去</button></div>
+    </div>
+  </div>
+
+  <div id="bookOverlay" class="overlay" hidden>
+    <div class="panel">
+      <h2>書架</h2>
+      <p class="panel-note">檔案、卷宗、舊報紙。有一本《檔案室管理手冊》被翻得很舊：<br>「每日閉館前，務必確認時鐘、抽屜與保險箱。」</p>
+      <div class="panel-actions"><button id="bookClose">關上</button></div>
+    </div>
+  </div>
+
+  <div id="winOverlay" class="overlay" hidden>
+    <div class="panel win">
+      <h2>你逃出去了！</h2>
+      <p class="panel-note" id="winStats"></p>
+      <p class="panel-note">午夜的檔案室在身後關上，冷空氣撲面而來。</p>
+      <div class="panel-actions"><button id="winRestart">再玩一次</button></div>
+    </div>
+  </div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
